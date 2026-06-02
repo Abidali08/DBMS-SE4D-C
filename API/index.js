@@ -34,7 +34,7 @@ app.get('/regions',async(req,res)=>{
 
 app.get('/details',async(req,res)=>{
     try{
-        const result = await pool.query(`select * from Empdetails`);
+        const result = await pool.query(`select * from hrdetails`);
         res.json(result.rows);
     }catch(err){
         res.status(500).json({error:err.message})
@@ -49,6 +49,8 @@ app.get('/employees',async(req,res)=>{
         res.status(500).json({error:err.message})
     }
 });
+
+
 
 
 

@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <title>HR Dashboard - Employees</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous" />
+</head>
+
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="dashboard.html">HR-Dashboard</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#collapsibleNavId" aria-controls="collapsibleNavId" aria-expanded="false"
+                aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="collapsibleNavId">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link" href="regios.html">Regions</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link active" href="employees.html" aria-current="page">Employees</a>
+                    </li>
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="dropdownId" data-bs-toggle="dropdown"
+                            aria-haspopup="true" aria-expanded="false">Management</a>
+                        <div class="dropdown-menu" aria-labelledby="dropdownId">
+                            <a class="dropdown-item" href="#">Departments</a>
+                            <a class="dropdown-item" href="#">Jobs</a>
+                        </div>
+                    </li>
+                </ul>
+                <form class="d-flex navbar-search">
+                    <input class="form-control me-2" type="search" placeholder="Search staff..." aria-label="Search" />
+                    <button class="btn btn-outline-light" type="submit">Search</button>
+                </form>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4 mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h2 class="fw-bold text-secondary m-0">Employee Directory</h2>
+                <p class="text-muted small mb-0">Overview of complete personnel and assignment details</p>
+            </div>
+            <button class="btn btn-primary d-flex align-items-center gap-2">
+                <span>+</span> Add Employee
+            </button>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover table-striped align-middle mb-0">
+                        <thead class="table-light text-uppercase fs-7 text-muted">
+                            <tr>
+                                <th scope="col" class="ps-4">ID</th>
+                                <th scope="col">Name</th>
+                                <th scope="col">Email</th>
+                                <th scope="col">Salary</th>
+                                <th scope="col">Job Role</th>
+                                <th scope="col">Department</th>
+                                <th scope="col" class="text-end pr-4 pe-4">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="empdata">
+                            <tr>
+                                <td colspan="7" class="text-center py-4 text-muted">
+                                    <div class="spinner-border spinner-border-sm me-2" role="status"></div>
+                                    Loading records...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI"
+        crossorigin="anonymous"></script>
+
+    <script>
+        const URL = 'https://opulent-goldfish-g7vqvgj44x4h97jr-3000.app.github.dev/employees';
+
+        async function getemp() {
+            try {
+                const response = await fetch(`${URL}`);
+                if (!response.ok) throw new Error('Network response error');
+                const employees = await response.json();
+
+                const tbody = document.getElementById('empdata');
+                
+                // Optimized structure building
+                const rowsHtml = employees.map(emp => {
+                    // Cleaner monetary presentation
+                    const formattedSalary = new Intl.NumberFormat('en-US', {
+                        style: 'currency',
+                        currency: 'USD',
+                        maximumFractionDigits: 0
+                    }).format(emp.salary || 0);
+
+                    return `
+                        <tr>
+                            <td class="ps-4 fw-semibold text-secondary">#${emp.employee_id}</td>
+                            <td class="fw-medium">${emp.first_name || ''} ${emp.last_name || ''}</td>
+                            <td class="text-muted small">${emp.email || 'N/A'}</td>
+                            <td class="fw-semibold text-dark">${formattedSalary}</td>
+                            <td><span class="badge bg-light text-dark border">${emp.job_id || 'None'}</span></td>
+                            <td><span class="badge bg-secondary-subtle text-secondary-emphasis">${emp.department_id || 'Unassigned'}</span></td>
+                            <td class="text-end pe-4">
+                                <button class="btn btn-sm btn-outline-primary me-1">Edit</button>
+                                <button class="btn btn-sm btn-outline-danger">Delete</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+
+                tbody.innerHTML = rowsHtml || `<tr><td colspan="7" class="text-center py-4 text-muted">No staff entries found.</td></tr>`;
+
+            } catch (error) {
+                console.error("Failed to fetch employees:", error);
+                document.getElementById('empdata').innerHTML = `
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-danger">
+                            An error occurred while populating employee files. Please check back later.
+                        </td>
+                    </tr>`;
+            }
+        }
+        getemp();
+    </script>
+</body>
+
+</html>
